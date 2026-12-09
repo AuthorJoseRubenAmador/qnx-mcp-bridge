@@ -1,0 +1,40 @@
+{
+  "name": "qnx-mcp-bridge",
+  "version": "1.0.0",
+  "description": "MCP server that lets AI agents build, deploy, run and debug software for QNX 8.0 (QEMU targets, qcc builds, logs/status). Entry for the QNX Global Hackathon (Developer Tooling & Host Tools).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "node --experimental-strip-types src/index.ts",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "doctor": "node --experimental-strip-types src/index.ts --diagnostic",
+    "tools": "node --experimental-strip-types src/index.ts --list"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "qnx",
+    "qnx-sdp-8",
+    "qemu",
+    "rtos",
+    "devtools"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "TODO-public-repo-url"
+  }
+}

@@ -1,0 +1,8 @@
+# QNX buildfile for telemetry-agent (Neutrino build system).
+# Build with: make (after qmake -project / SDP env) or qcc directly — see README.md
+# Reference: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.building/topic/buildfiles/buildfile.html
+
+[+a]
+# Install the agent into /usr/local/bin on the target image
+/usr/local/bin/telemetry-agent: telemetry-agent.c
+    $(CC) $(CFLAGS) -o $@ $< -llog
