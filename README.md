@@ -1,5 +1,31 @@
 # QNX MCP Bridge
 
+![tests](https://img.shields.io/badge/tests-25%2F25%20passing-brightgreen) ![license](https://img.shields.io/badge/license-MIT-blue) ![node](https://img.shields.io/badge/node-%E2%89%A520-green) ![qnx](https://img.shields.io/badge/QNX-SDP%208.0-black)
+
+## ⚡ Quickstart — judge, you can test this in under 5 minutes
+
+```sh
+git clone https://github.com/AuthorJoseRubenAmador/qnx-mcp-bridge.git
+cd qnx-mcp-bridge
+npm install --omit=dev     # zero runtime dependencies
+npm test                   # → tests 25 / pass 25 / fail 0 (~1 s, offline)
+npm run doctor             # health check: SDP/target status + tool registry
+npm run tools              # list the 7 MCP tools with typed arguments
+
+# fail-closed proof (no QNX SDP needed): never fakes a build
+npm run dev -- --call qnx_build --args '{"projectDir":"./examples/telemetry-agent"}'
+# → ERROR + Cause + Next step, exit code 1
+
+# offline docs search (bundled verified QNX 8.0 index)
+npm run dev -- --call qnx_docs_search --args '{"query":"slog2info qcc","limit":2}'
+```
+
+Full judge instructions: `docs/SUBMISSION_TEXTS_EN.md` §8. With a free QNX Everywhere license
+(`source /opt/qnx800/qnxsdp-env.sh && export QNX_SDP_HOME=/opt/qnx800`) you can run the full
+QEMU loop — see §2 below.
+
+---
+
 > **MCP server that lets AI agents build, deploy, run and debug software for QNX 8.0** —
 > one tool surface for the full loop: `qemu_up → qnx_build → qnx_deploy → target_exec → target_logs`,
 > plus `qemu_down` and `qnx_docs_search`.
@@ -55,7 +81,7 @@ automated tests (`npm test`).
 ### 2.2 Install the bridge
 
 ```sh
-git clone https://github.com/<you>/qnx-mcp-bridge.git
+git clone https://github.com/AuthorJoseRubenAmador/qnx-mcp-bridge.git
 cd qnx-mcp-bridge
 npm install --omit=dev        # zero runtime deps → succeeds without the SDK too
 ```
@@ -175,8 +201,11 @@ npm test
 | `src/tools/logs.ts` | Runs **`slog2info`** (QNX system log buffer, `-s` summary + `-w` follow tail), `pidin`/`ps` + `/proc/loadavg` for process/CPU status |
 | `src/data/docsIndex.ts` | 16-entry verified index of official QNX SDP 8.0 doc URLs (every URL fetched HTTP 200 on 2026-12-09) powering `qnx_docs_search` |
 | `examples/telemetry-agent/` | Impact scenario using **QNX-native APIs**: `slog2_register`, `slog2_get_default_buffer`, `slog2_create_buffer`, `slog2_string` (`<slog2.h>`) + a Neutrino **buildfile** (`[+a]` install section) |
-| `docs/TOOLS_EVIDENCE.md` | Expected literal output of each of the 7 tools + the QNX commands each one drives |
-| `docs/EVIDENCIA_QNX.md` | Spanish evidence matrix: file → QNX API/command → expected output → rules clause |
+| `docs/SUBMISSION_TEXTS_EN.md` | Judge-facing submission texts (EN): criteria quotes, description, evidence, test instructions |
+
+> Note: the evidence files `TOOLS_EVIDENCE.md`, `EVIDENCIA_QNX.md` and `QNX_NATIVAS.md` referenced
+> in earlier drafts of this README were never created; the equivalent content is in §2 (commands +
+> sources), §3.2 (verified command table) and `docs/SUBMISSION_TEXTS_EN.md`.
 
 ### 3.2 Verified QNX commands the bridge drives (sources)
 
@@ -193,7 +222,7 @@ npm test
 
 ### 3.3 Expected output of each tool
 
-See **`docs/TOOLS_EVIDENCE.md`** for the literal formatted output of all 7 tools
+See `docs/SUBMISSION_TEXTS_EN.md` (§7–8) for how each of the 7 tools is exercised
 (`OK:`/`ERROR:` blocks with `Details`/`Output`/`Next step` sections) and the exact QNX
 command behind each one. Sample real output captured on this host:
 
@@ -234,14 +263,16 @@ builds and drives on QNX 8.0**. Marked explicitly:
 | **Neutrino build system** (`buildfile` with `[+a]` sections and `$(CC)` install rules) | `examples/telemetry-agent/buildfile` | QNX-only buildfiles (not autotools/CMake) |
 | **SDP toolchain** (`qnxsdp-env.sh` → `qcc -V gcc_ntox86_64`, `make` variants, `mkqnximage`) | `src/qnx/qnxClient.ts`, `src/tools/build.ts`, `src/tools/qemu.ts` | QNX cross-compiler wrappers, not host gcc |
 | **QNX target utilities** (`slog2info`, `pidin`, Quickstart VM `mkqnximage`) | `src/tools/logs.ts` | Neutrino-only tools |
-| **Resource Manager / QIO model** (documented scenario) | `docs/QNX_NATIVAS.md` | QNX message-based I/O vs POSIX read/write |
+| **Resource Manager / QIO model** | *not claimed* — documented scenario only, no code in this repo | — |
 
-→ **`docs/QNX_NATIVAS.md`** contains the per-API mapping (Neutrino/QIO/Resource Manager vs
-POSIX) with file:line pointers for the judges.
+→ The per-API mapping (Neutrino slog2 vs POSIX syslog) is documented inline above with
+file-level pointers; the QNX-native code itself lives in `examples/telemetry-agent/main.c`
+(`slog2_register`, `slog2_get_default_buffer`, `slog2_create_buffer`, `slog2_string`) and
+`examples/telemetry-agent/buildfile` (Neutrino `[+a]` install section).
 
-**Second submission (codelab bonus, $3,500):** the codelab draft is prepared as the second,
-distinct entry — see `docs/CODELAB_PLAN.md` (the rules allow multiple submissions if they are
-unique and substantially distinct).
+**Codelab bonus ($3,500):** not claimed — no codelab URL exists as of 2026-12-13, and the rules
+require a live URL, so the checkbox is left unticked unless a codelab is authored before the
+deadline.
 
 ---
 
@@ -286,10 +317,7 @@ qnx-mcp-bridge/
     ├── REQUISITOS_VERIFICADOS.md  ← hackathon rules, verified 2026-12-09 with URLs
     ├── ARQUITECTURA.md            ← design + decisions
     ├── RIESGOS.md                 ← risks & competitor analysis
-    ├── TOOLS_EVIDENCE.md          ← expected output of every tool + QNX commands
-    ├── EVIDENCIA_QNX.md           ← evidence matrix (ES) for the submission text
-    ├── QNX_NATIVAS.md             ← QNX-native vs POSIX mapping (bonus $3,500)
-    ├── CODELAB_PLAN.md            ← second submission plan (codelab bonus $3,500)
+    ├── SUBMISSION_TEXTS_EN.md     ← judge-ready EN texts: criteria, description, evidence, how-to-test
     ├── GUIA_ENVIO_VIDEO.md        ← ≤3 min video script + Devpost draft (EN)
     ├── BITACORA.md                ← work log with test evidence
     ├── PLAN_DIAS.md               ← day-by-day plan to Dec 15
@@ -315,8 +343,8 @@ qnx-mcp-bridge/
 - `npm run check` (TypeScript compilation) requires `npm install` (devDependencies) — not run
   yet by design: no massive installs on this host without explicit approval.
 
-**Not claimed:** no fabricated QEMU output, no fake build logs. Every “expected output” in
-`docs/TOOLS_EVIDENCE.md` is labeled as *expected from the implementation*, and real transcripts
+**Not claimed:** no fabricated QEMU output, no fake build logs. Every “expected output” in this
+README is labeled as *expected from the implementation* where it has not been run on this host, and real transcripts
 will replace them once the SDP is installed.
 
 ---
